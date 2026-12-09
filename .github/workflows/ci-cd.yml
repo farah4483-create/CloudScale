@@ -1,0 +1,32 @@
+name: CloudScale CI-CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build -t cloudscale:test .
+
+      - name: Run Container
+        run: docker run -d -p 8080:80 --name cloudscale cloudscale:test
+
+      - name: Test Website
+        run: curl --fail --retry 10 --retry-connrefused http://localhost:8080
+
+  deploy:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Deployment Approval
+        run: echo "Deployment approved"
