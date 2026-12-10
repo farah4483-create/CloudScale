@@ -25,7 +25,7 @@ resource "azurerm_container_group" "cloudscale" {
 
   container {
     name   = "cloudscale"
-    image  = "farah4483/cloudscale:v1"
+    image  = "farah4483/cloudscale:v3"
     cpu    = "1"
     memory = "1.5"
 
