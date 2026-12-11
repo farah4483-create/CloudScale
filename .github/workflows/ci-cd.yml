@@ -62,12 +62,18 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Deploy to Azure
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           az container create \
             --resource-group cloudscale-rg \
             --name cloudscale-container \
             --location francecentral \
             --image farah4483/cloudscale:${{ github.sha }} \
+            --registry-login-server index.docker.io \
+            --registry-username "$DOCKER_USERNAME" \
+            --registry-password "$DOCKER_TOKEN" \
             --cpu 1 \
             --memory 1.5 \
             --os-type Linux \
