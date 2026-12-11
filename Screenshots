@@ -1,0 +1,25 @@
+## Screenshots
+
+### 1. Docker Build
+![Docker Build](screenshots/docker-build.png)
+
+### 2. Docker Push
+![Docker Push](screenshots/docker-push.png)
+
+### 3. Terraform Plan
+![Terraform Plan](screenshots/terraform-plan.png.jpg)
+
+### 4. Terraform Apply
+![Terraform Apply](screenshots/terraform-apply.jpg)
+
+### 5. Pull Request Plan
+![Pull Request Plan](screenshots/pull-request-plan.png)
+
+### 6. CI/CD Pipeline Success
+![Pipeline Success](screenshots/pipeline-success.jpg)
+
+### 7. Live Website
+![Live Website](screenshots/live-website.png)
+
+### 8. Azure Resource Group
+![Azure Resource Group](screenshots/azure-resource-group.png)
