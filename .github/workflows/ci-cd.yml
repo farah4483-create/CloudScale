@@ -1,4 +1,4 @@
-name: CloudScale CI-CD Pipeline
+﻿name: CloudScale CI-CD Pipeline
 
 on:
   push:
@@ -46,6 +46,7 @@ jobs:
       ARM_CLIENT_ID: ${{ secrets.AZURE_PLAN_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_azure_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       ARM_RESOURCE_PROVIDER_REGISTRATIONS: none
       TF_VAR_dockerhub_token: "plan-placeholder"
 
@@ -80,6 +81,7 @@ jobs:
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_azure_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       TF_VAR_dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
       TF_VAR_docker_image: farah4483/cloudscale:${{ github.sha }}
 
