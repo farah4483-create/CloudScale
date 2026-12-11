@@ -23,9 +23,15 @@ resource "azurerm_container_group" "cloudscale" {
   ip_address_type     = "Public"
   os_type             = "Linux"
 
+  image_registry_credential {
+    server   = "index.docker.io"
+    username = "farah4483"
+    password = var.dockerhub_token
+  }
+
   container {
     name   = "cloudscale"
-    image  = "farah4483/cloudscale:v3"
+    image  = var.docker_image
     cpu    = "1"
     memory = "1.5"
 

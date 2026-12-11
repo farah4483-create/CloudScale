@@ -3,11 +3,12 @@ name: CloudScale CI-CD Pipeline
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: cloudscale-production
@@ -30,10 +31,57 @@ jobs:
       - name: Test Website
         run: curl --fail --retry 10 --retry-connrefused http://localhost:8080
 
+  terraform-plan:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    environment: terraform-plan
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      ARM_USE_OIDC: true
+      ARM_CLIENT_ID: ${{ secrets.AZURE_PLAN_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      ARM_RESOURCE_PROVIDER_REGISTRATIONS: none
+      TF_VAR_dockerhub_token: "plan-placeholder"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+
+      - name: Terraform Init
+        run: tofu init -input=false
+
+      - name: Terraform Validate
+        run: tofu validate
+
+      - name: Terraform Plan
+        run: tofu plan -input=false -lock=false -no-color
+
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build-and-test
     runs-on: ubuntu-latest
     environment: production
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      ARM_USE_OIDC: true
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
+      TF_VAR_docker_image: farah4483/cloudscale:${{ github.sha }}
 
     steps:
       - name: Checkout Code
@@ -54,38 +102,23 @@ jobs:
             farah4483/cloudscale:latest
             farah4483/cloudscale:${{ github.sha }}
 
-      - name: Login to Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
 
-      - name: Deploy to Azure
-        env:
-          DOCKER_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          az container create \
-            --resource-group cloudscale-rg \
-            --name cloudscale-container \
-            --location francecentral \
-            --image farah4483/cloudscale:${{ github.sha }} \
-            --registry-login-server index.docker.io \
-            --registry-username "$DOCKER_USERNAME" \
-            --registry-password "$DOCKER_TOKEN" \
-            --cpu 1 \
-            --memory 1.5 \
-            --os-type Linux \
-            --ip-address Public \
-            --ports 80
+      - name: Terraform Init
+        run: tofu init -input=false
+
+      - name: Terraform Validate
+        run: tofu validate
+
+      - name: Terraform Plan
+        run: tofu plan -input=false -out=tfplan
+
+      - name: Terraform Apply
+        run: tofu apply -input=false tfplan
 
       - name: Verify Website
         run: |
-          IP=$(az container show \
-            --resource-group cloudscale-rg \
-            --name cloudscale-container \
-            --query ipAddress.ip -o tsv)
-
-          echo "Website URL: http://$IP"
-          curl --fail --retry 10 --retry-all-errors http://$IP
+          URL=$(tofu output -raw website_url)
+          echo "Website URL: $URL"
+          curl --fail --retry 10 --retry-all-errors "$URL"
