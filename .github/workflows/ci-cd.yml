@@ -28,5 +28,20 @@ jobs:
     environment: production
 
     steps:
-      - name: Deployment Approval
-        run: echo "Deployment approved"
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            farah4483/cloudscale:latest
+            farah4483/cloudscale:${{ github.sha }}
