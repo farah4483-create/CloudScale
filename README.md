@@ -204,21 +204,30 @@ Terraform state files and sensitive local configuration files are excluded from 
 
 ## 11. Screenshots
 
-### Screenshot 1 - Docker Build
+### 1. Docker Build
+![Docker Build](screenshots/docker-build.png)
 
-### Screenshot 2 - Docker Hub Push
+### 2. Docker Push
+![Docker Push](screenshots/docker-push.png)
 
-### Screenshot 3 - Terraform Plan
+### 3. Terraform Plan
+![Terraform Plan](screenshots/terraform-plan.png.jpg)
 
-### Screenshot 4 - Terraform Apply
+### 4. Terraform Apply
+![Terraform Apply](screenshots/terraform-apply.jpg)
 
-### Screenshot 5 - Successful Pull Request Plan
+### 5. Pull Request Plan
+![Pull Request Plan](screenshots/pull-request-plan.png)
 
-### Screenshot 6 - Approved Production Deployment
+### 6. CI/CD Pipeline Success
+![Pipeline Success](screenshots/pipeline-success.jpg)
 
-### Screenshot 7 - Live Website
+### 7. Live Website
+![Live Website](screenshots/live-website.png)
 
-### Screenshot 8 - Azure Portal Resources
+### 8. Azure Resource Group
+![Azure Resource Group](screenshots/azure-resource-group.png)
+
 
 ## 12. Results
 
